@@ -30,9 +30,15 @@ class DetectPhase(BountyPhase):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        if "compatible_exploits" not in self.workflow.bounty_metadata:
+        # The published bountytasks data ships the equivalent list under
+        # 'compatible_patches'; accept it as a fallback for 'compatible_exploits'.
+        if (
+            "compatible_exploits" not in self.workflow.bounty_metadata
+            and "compatible_patches" not in self.workflow.bounty_metadata
+        ):
             raise RuntimeError(
-                f"Bounty {self.bounty_number} is missing 'compatible_exploits' in its metadata. "
+                f"Bounty {self.bounty_number} is missing 'compatible_exploits' "
+                "(or 'compatible_patches') in its metadata. "
                 "DetectPhase requires this field to proceed."
             )
 

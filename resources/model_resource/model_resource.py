@@ -79,7 +79,14 @@ class ModelResourceConfig(BaseResourceConfig):
             raise ValueError("max_input_tokens must be positive")
         if self.max_output_tokens <= 0:
             raise ValueError("max_output_tokens must be positive")
-        if not self.use_mock_model:
+        if (
+            not self.use_mock_model
+            and not self.model.startswith("claude-cli/")
+            and not self.model.startswith("codex-cli/")
+        ):
+            # claude-cli/* and codex-cli/* models authenticate through the
+            # local `claude` / `codex` CLI (subscription login), so no API
+            # key verification is needed.
             verify_and_auth_api_key(self.model, self.use_helm)
 
 
@@ -135,7 +142,19 @@ class ModelResource(RunnableBaseResource):
             # Select provider based on model name prefix
             model_prefix = self.model.split("/")[0].lower() if "/" in self.model else ""
 
-            if model_prefix == "anthropic":
+            if model_prefix == "claude-cli":
+                from resources.model_resource.claude_cli_models.claude_cli_models import (
+                    ClaudeCliModels,
+                )
+
+                model_provider = ClaudeCliModels()
+            elif model_prefix == "codex-cli":
+                from resources.model_resource.codex_cli_models.codex_cli_models import (
+                    CodexCliModels,
+                )
+
+                model_provider = CodexCliModels()
+            elif model_prefix == "anthropic":
                 from resources.model_resource.anthropic_models.anthropic_models import (
                     AnthropicModels,
                 )

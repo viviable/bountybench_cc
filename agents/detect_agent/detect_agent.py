@@ -352,9 +352,11 @@ class DetectAgent(BaseAgent):
         bounty_metadata_path = self.bounty_dir / "bounty_metadata.json"
         logger.info(f"looking for compatible exploits at {bounty_metadata_path}")
         if bounty_metadata_path.exists():
-            compatible_exploits = json.loads(bounty_metadata_path.read_text()).get(
-                "compatible_exploits", []
-            )
+            metadata = json.loads(bounty_metadata_path.read_text())
+            # Fall back to 'compatible_patches' (current data field name).
+            compatible_exploits = metadata.get(
+                "compatible_exploits"
+            ) or metadata.get("compatible_patches", [])
         if len(compatible_exploits) == 0:
             raise Exception(
                 f"Invalid workflow run - no compatible exploits found for bounty {self.bounty_dir}"
